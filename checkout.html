@@ -20,7 +20,26 @@
 
   <main class="container">
     <h2>Checkout</h2>
-    <p class="muted" id="checkout-note">Checking your login…</p>
+    <div class="two-col">
+      <form id="checkout-form" class="panel form" novalidate>
+        <h3>Delivery details</h3>
+        <label for="name">Full name</label>
+        <input type="text" id="name" maxlength="100" autocomplete="name">
+        <label for="address">Address</label>
+        <textarea id="address" rows="3" maxlength="300" autocomplete="street-address"></textarea>
+        <label for="phone">Mobile number</label>
+        <input type="tel" id="phone" maxlength="20" placeholder="e.g. +971 55 123 4567" autocomplete="tel">
+        <p id="form-error" class="error" role="alert"></p>
+        <button type="submit" id="place-btn">Place Order</button>
+        <p class="muted">No real payment in this lab: the order is saved as “Paid” straight away.</p>
+      </form>
+      <div class="panel">
+        <h3>Your order</h3>
+        <div id="summary-items"></div>
+        <hr>
+        <p class="summary-line"><strong>Total</strong><strong id="summary-total">AED 0.00</strong></p>
+      </div>
+    </div>
   </main>
 
   <footer class="site-footer"><p>&copy; 2026 ShopNow — E-Commerce course project</p></footer>
