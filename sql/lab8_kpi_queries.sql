@@ -25,8 +25,10 @@ LIMIT 10;
 /* 4. KPI — revenue by category */
 SELECT c.category_name, SUM(oi.quantity * oi.price) AS category_revenue
 FROM order_item oi
+JOIN orderr o   ON o.order_id = oi.order_id          -- added: leave out cancelled orders
 JOIN product p  ON oi.product_id = p.product_id
 JOIN category c ON p.category_id = c.category_id
+WHERE o.status != 'Cancelled'
 GROUP BY c.category_name
 ORDER BY category_revenue DESC;
 
