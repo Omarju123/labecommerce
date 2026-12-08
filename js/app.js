@@ -1,100 +1,95 @@
-const SUPABASE_URL = "https://usrkmmwlvsmrukutghit.supabase.co/";
-const SUPABASE_ANON_KEY = "sb_publishable_UA1n2-nHifuOqWH4vyZErw_uKJCiHLp";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Products from Supabase (Lab 4) + search / category / sort (Lab 2) + Add to Cart (Lab 5)
 
+let catalogue = [];                       // all products loaded from the database
+let filters = { text: "", category: "All", sort: "default" };
 
-/*const products = [
-  { id: 1, name: "Dell Laptop", category: "Computers", price: 3499, stock: 10 },
-  { id: 2, name: "HP Desktop", category: "Computers", price: 2899, stock: 7 },
-  { id: 3, name: "Lenovo ThinkPad", category: "Computers", price: 4299, stock: 12 },
+function stockText(stock) {
+  if (stock === 0) return ["Out of Stock", "out"];
+  if (stock <= 5) return ["Low Stock", "low"];
+  return ["In Stock", "in"];
+}
 
-  { id: 4, name: "Wireless Mouse", category: "Accessories", price: 129, stock: 25 },
-  { id: 5, name: "Mechanical Keyboard", category: "Accessories", price: 349, stock: 18 },
-  { id: 6, name: "USB-C Hub", category: "Accessories", price: 199, stock: 30 },
-
-  { id: 7, name: "Smartphone", category: "Phones", price: 2499, stock: 0 },
-  { id: 8, name: "iPhone 15", category: "Phones", price: 2999, stock: 8 },
-  { id: 9, name: "Samsung Galaxy S24", category: "Phones", price: 3199, stock: 14 },
-
-  { id: 10, name: "iPad Air", category: "Tablets", price: 2399, stock: 9 },
-  { id: 11, name: "Samsung Galaxy Tab", category: "Tablets", price: 1899, stock: 11 },
-  { id: 12, name: "Lenovo Tab P12", category: "Tablets", price: 1499, stock: 6 },
-
-  { id: 13, name: "Dell 24-inch Monitor", category: "Monitors", price: 699, stock: 15 },
-  { id: 14, name: "LG UltraWide Monitor", category: "Monitors", price: 1299, stock: 5 },
-  { id: 15, name: "Samsung 27-inch Monitor", category: "Monitors", price: 999, stock: 13 },
-
-  { id: 16, name: "Sony WH-1000XM5", category: "Headphones", price: 1299, stock: 10 },
-  { id: 17, name: "AirPods Pro", category: "Headphones", price: 899, stock: 20 },
-  { id: 18, name: "JBL Tune 760NC", category: "Headphones", price: 399, stock: 16 },
-
-  { id: 19, name: "Apple Watch Series 9", category: "Smartwatches", price: 1599, stock: 7 },
-  { id: 20, name: "Samsung Galaxy Watch 6", category: "Smartwatches", price: 999, stock: 12 },
-  { id: 21, name: "Huawei Watch GT 4", category: "Smartwatches", price: 799, stock: 9 },
-
-  { id: 22, name: "Canon EOS R50", category: "Cameras", price: 2899, stock: 4 },
-  { id: 23, name: "Sony Alpha A6400", category: "Cameras", price: 3299, stock: 6 },
-  { id: 24, name: "GoPro HERO12", category: "Cameras", price: 1499, stock: 10 },
-
-  { id: 25, name: "PlayStation 5", category: "Gaming", price: 2099, stock: 5 },
-  { id: 26, name: "Xbox Series X", category: "Gaming", price: 1999, stock: 8 },
-  { id: 27, name: "Nintendo Switch OLED", category: "Gaming", price: 1399, stock: 12 },
-];
-*/
-
-function renderProducts(list) {
-  const container = document.getElementById("product-list");
-  container.innerHTML = "";
+function renderProducts(list, targetId = "product-list") {
+  const container = document.getElementById(targetId);
+  if (!container) return;
   if (list.length === 0) {
     container.innerHTML = "<p>No products match your search.</p>";
     return;
   }
-  list.forEach(prod => {
-    const stockLabel = prod.stock === 0 ? "Out of Stock"
-      : prod.stock <= 5 ? "Low Stock" : "In Stock";
-    container.innerHTML += `
+  container.innerHTML = list.map(prod => {
+    const [label, cls] = stockText(prod.stock);
+    return `
       <div class="product">
-        <h3>${prod.name}</h3>
-        <p>AED ${prod.price.toLocaleString()}</p>
-        <p class="stock">${stockLabel}</p>
-        <button ${prod.stock === 0 ? "disabled" : ""}>Add to Cart</button>
-        <br>
+        <span class="tag">${escapeHtml(prod.category)}</span>
+        <h3>${escapeHtml(prod.name)}</h3>
+        <p class="price">${money(prod.price)}</p>
+        <p class="stock ${cls}">${label}</p>
+        <button class="add-btn" data-id="${prod.product_id}" ${prod.stock === 0 ? "disabled" : ""}>Add to Cart</button>
         <a href="product-detail.html?id=${prod.product_id}">View details</a>
       </div>`;
-  });
+  }).join("");
 }
 
+// Add to Cart: one listener for all buttons (no JSON inside onclick attributes)
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".add-btn");
+  if (!btn) return;
+  const prod = catalogue.find(p => p.product_id === Number(btn.dataset.id));
+  if (!prod) return;
+  addToCart(prod);
+  btn.textContent = "✓ Added";
+  setTimeout(() => { btn.textContent = "Add to Cart"; }, 1000);
+});
+
 async function loadProducts() {
-  const { data: products, error } = await supabaseClient
+  const { data, error } = await supabaseClient
     .from("product")
     .select("*, category(category_name)")
     .order("name");
- 
   if (error) {
-    document.getElementById("product-list").innerHTML =
-      `<p>Could not load products: ${error.message}</p>`;
-    return;
+    const box = document.getElementById("product-list") || document.getElementById("featured-products");
+    if (box) box.innerHTML = `<p>Could not load products: ${escapeHtml(error.message)}</p>`;
+    return [];
   }
-  renderProducts(products);
+  catalogue = data.map(p => ({ ...p, price: Number(p.price), category: p.category ? p.category.category_name : "" }));
+  return catalogue;
 }
 
-loadProducts()
+function applyFilters() {
+  let list = catalogue.filter(p =>
+    p.name.toLowerCase().includes(filters.text) &&
+    (filters.category === "All" || p.category === filters.category));
+  if (filters.sort === "low-high") list = [...list].sort((a, b) => a.price - b.price);
+  if (filters.sort === "high-low") list = [...list].sort((a, b) => b.price - a.price);
+  renderProducts(list);
+}
 
-document.getElementById("search-box").addEventListener("input", e => {
-  const term = e.target.value.toLowerCase();
-  renderProducts(products.filter(p => p.name.toLowerCase().includes(term)));
-});
+async function startProductsPage() {
+  await loadProducts();
+  const cats = ["All", ...new Set(catalogue.map(p => p.category).filter(Boolean))];
+  document.getElementById("category-buttons").innerHTML = cats.map(c =>
+    `<button class="category-btn${c === "All" ? " active" : ""}" data-category="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
+  applyFilters();
 
-document.querySelectorAll(".category-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const cat = btn.dataset.category;
-    renderProducts(cat === "All" ? products : products.filter(p => p.category === cat));
+  document.getElementById("search-box").addEventListener("input", e => {
+    filters.text = e.target.value.trim().toLowerCase();
+    applyFilters();
   });
-});
+  document.querySelectorAll(".category-btn").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".category-btn").forEach(b => b.classList.toggle("active", b === btn));
+    filters.category = btn.dataset.category;
+    applyFilters();
+  }));
+  document.getElementById("sort-select").addEventListener("change", e => {
+    filters.sort = e.target.value;
+    applyFilters();
+  });
+}
 
-document.getElementById("sort-select").addEventListener("change", e => {
-  let sorted = [...products];
-  if (e.target.value === "low-high") sorted.sort((a, b) => a.price - b.price);
-  if (e.target.value === "high-low") sorted.sort((a, b) => b.price - a.price);
-  renderProducts(sorted);
-});
+async function startHomePage() {
+  await loadProducts();
+  renderProducts(catalogue.filter(p => p.stock > 0).slice(0, 6), "featured-products");
+}
+
+if (document.getElementById("product-list")) startProductsPage();
+if (document.getElementById("featured-products")) startHomePage();

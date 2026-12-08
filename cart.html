@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNow — Cart</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo"><a href="index.html">ShopNow</a></h1>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="about.html">About</a>
+      <a href="cart.html" class="cart-link">🛒 Cart <span id="cart-badge" class="badge">0</span></a>
+      <span id="auth-nav-slot"></span>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Shopping cart</h2>
+    <table class="cart-table" id="cart-table">
+      <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Line total</th><th></th></tr></thead>
+      <tbody id="cart-items"></tbody>
+    </table>
+    <p id="empty-msg" class="muted"></p>
+    <div id="cart-summary" class="cart-summary">
+      <p>Subtotal: <strong>AED <span id="subtotal">0.00</span></strong></p>
+      <a class="btn" href="checkout.html">Checkout</a>
+    </div>
+  </main>
+
+  <footer class="site-footer"><p>&copy; 2026 ShopNow — E-Commerce course project</p></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart-view.js"></script>
+</body>
+</html>
