@@ -76,3 +76,9 @@ select { padding: .4rem; border-radius: 8px; }
   .two-col { grid-template-columns: 1fr; }
 }
 .error { color: #b3261e; font-size: .9rem; min-height: 1.2em; }
+
+/* Lab 9 smart search */
+.smart-box { background: #fff; border: 2px solid var(--accent); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; }
+.smart-box input { width: 100%; margin-top: .5rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 6px; font-size: 1rem; }
+#smart-results { list-style: none; margin-top: .6rem; }
+#smart-results li { display: flex; justify-content: space-between; padding: .35rem 0; border-bottom: 1px solid var(--line); }
